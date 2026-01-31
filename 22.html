@@ -1,0 +1,2313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Attendance System</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/html5-qrcode"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+*{box-sizing:border-box;font-family:'Poppins',sans-serif;margin:0;padding:0}
+
+:root{
+  --bg:#f4f7fb;
+  --card:#ffffff;
+  --text:#2c3e50;
+  --primary:#1e3c72;
+  --sidebar:linear-gradient(180deg,#1e3c72,#2a5298);
+  --accent:#3b82f6;
+}
+
+body.dark{
+  --bg:#121212;
+  --card:#1e1e1e;
+  --text:#ffffff;
+  --sidebar:linear-gradient(180deg,#000,#1e1e1e);
+}
+
+body{background:var(--bg);color:var(--text);min-height:100vh}
+
+/* ===== LOGIN ===== */
+#loginPage{
+  min-height:100vh;
+  background:linear-gradient(135deg,#1e3c72,#2a5298);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+.login-box{
+  width:90%;
+  max-width:380px;
+  background:white;
+  padding:35px 30px;
+  border-radius:18px;
+  box-shadow:0 12px 30px rgba(0,0,0,.25);
+  animation:loginPop .6s cubic-bezier(.4,0,.2,1);
+}
+
+@keyframes loginPop{
+  from{opacity:0;transform:scale(.9) translateY(20px)}
+  to{opacity:1;transform:scale(1) translateY(0)}
+}
+
+.login-box h2{text-align:center;margin-bottom:22px;font-size:30px;color:#1e3c72}
+
+.login-box input,
+.login-box select,
+.login-box button{
+  width:100%;
+  padding:14px;
+  margin-top:12px;
+  border-radius:10px;
+  border:1px solid #ccc;
+  font-size:15px;
+}
+
+.login-box button{
+  background:linear-gradient(90deg,#1e3c72,#2a5298);
+  color:white;
+  border:none;
+  cursor:pointer;
+  font-weight:600;
+  transition:.35s ease;
+}
+
+.login-box button:hover{
+  transform:translateY(-2px) scale(1.02);
+  box-shadow:0 12px 30px rgba(0,0,0,.25);
+}
+
+/* ===== DASHBOARD LAYOUT ===== */
+.dashboard{
+  display:none;
+  min-height:100vh;
+}
+
+.layout{
+  display:flex;
+  min-height:100vh;
+}
+
+/* ===== SIDEBAR ===== */
+.sidebar{
+  width:240px;
+  background:var(--sidebar);
+  color:white;
+  padding:20px;
+}
+
+.sidebar h2{text-align:center;margin-bottom:25px}
+
+.sidebar a{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  color:white;
+  text-decoration:none;
+  padding:12px 14px;
+  border-radius:12px;
+  margin:8px 0;
+  cursor:pointer;
+  transition:.4s cubic-bezier(.4,0,.2,1);
+}
+
+.sidebar a:hover{
+  transform:translateX(12px) scale(1.03);
+  background:rgba(255,255,255,.22);
+  box-shadow:0 10px 25px rgba(0,0,0,.25);
+}
+
+.sidebar a.active{
+  transform:translateX(8px);
+  background:rgba(255,255,255,.32);
+}
+
+/* ===== MAIN ===== */
+.main{flex:1;padding:20px}
+
+/* ===== HEADER ===== */
+.header{
+  background:var(--card);
+  padding:15px 20px;
+  border-radius:16px;
+  margin-bottom:20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  box-shadow:0 12px 30px rgba(0,0,0,.08);
+  animation:headerDrop .5s ease;
+}
+
+@keyframes headerDrop{
+  from{opacity:0;transform:translateY(-15px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* ===== SECTIONS ===== */
+section{display:none}
+section.active{display:block}
+
+/* =====================================================
+   🌟 ADMIN DASHBOARD CARDS — MODERN STYLE
+===================================================== */
+.admin-cards{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:24px;
+}
+
+.stat-card{
+  position:relative;
+  height:150px;
+  border-radius:30px;
+  padding:26px 28px;
+  color:white;
+  overflow:hidden;
+  cursor:pointer;
+  box-shadow:0 20px 50px rgba(0,0,0,.18);
+  transition:.5s cubic-bezier(.4,0,.2,1);
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  animation:cardRise .6s ease both;
+}
+
+@keyframes cardRise{
+  from{opacity:0;transform:translateY(30px) scale(.95)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+
+.stat-card::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(circle at top right,rgba(255,255,255,.35),transparent 45%),
+    linear-gradient(135deg,rgba(255,255,255,.15),transparent 60%);
+  opacity:.7;
+}
+
+.stat-card::after{
+  content:"";
+  position:absolute;
+  right:-60px;
+  bottom:-60px;
+  width:220px;
+  height:220px;
+  border-radius:50%;
+  background:rgba(255,255,255,.12);
+  filter:blur(20px);
+}
+
+.stat-card:hover{
+  transform:translateY(-12px) scale(1.05) rotate(.2deg);
+  box-shadow:0 35px 90px rgba(0,0,0,.35);
+}
+
+.stat-title{
+  font-size:22px;
+  font-weight:500;
+  opacity:.95;
+  letter-spacing:.3px;
+}
+
+.stat-value{
+  font-size:56px;
+  font-weight:700;
+  letter-spacing:1px;
+  line-height:1;
+}
+
+/* Individual gradients */
+.card-students{
+  background:linear-gradient(135deg,#1e3c72,#2a5298);
+}
+.card-courses{
+  background:linear-gradient(135deg,#0f766e,#14b8a6);
+}
+.card-sessions{
+  background:linear-gradient(135deg,#7c3aed,#9333ea);
+}
+.card-absences{
+  background:linear-gradient(135deg,#dc2626,#f87171);
+}
+
+.stat-icon{
+  position:absolute;
+  right:22px;
+  top:22px;
+  width:54px;
+  height:54px;
+  border-radius:50%;
+  background:rgba(255,255,255,.25);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:22px;
+  box-shadow:0 10px 25px rgba(0,0,0,.25);
+  animation:floatIcon 4s ease-in-out infinite;
+}
+
+@keyframes floatIcon{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-8px)}
+}
+
+.stat-value{
+  animation:countUp .8s ease-out forwards;
+}
+
+@keyframes countUp{
+  from{transform:translateY(15px);opacity:0}
+  to{transform:translateY(0);opacity:1}
+}
+
+.stat-card:hover .stat-icon{
+  box-shadow:0 0 30px rgba(255,255,255,.7);
+}
+
+/* ===== PROFILE GRID ===== */
+.profile-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:16px;
+  margin-top:20px;
+}
+
+.profile-grid label{
+  font-size:13px;
+  font-weight:500;
+}
+
+.profile-grid input{
+  margin-top:6px;
+  padding:12px;
+  border-radius:12px;
+  border:1px solid #ccc;
+  background:transparent;
+}
+
+/* ===== TABLE ===== */
+table{
+  width:100%;
+  border-collapse:collapse;
+  background:var(--card);
+  border-radius:14px;
+  overflow:hidden;
+  box-shadow:0 12px 30px rgba(0,0,0,.08);
+}
+
+th{
+  background:linear-gradient(135deg,#1e3c72,#2a5298);
+  color:white;
+  padding:12px;
+}
+
+td{
+  text-align:center;
+  padding:10px;
+  transition:.3s ease;
+}
+
+tr{
+  transition:.35s cubic-bezier(.4,0,.2,1);
+}
+
+tr:nth-child(even){background:#f2f4f8}
+tr:hover{
+  background:#eaf0ff;
+  transform:scale(1.01);
+}
+
+/* ===== BUTTON ===== */
+button{
+  background:linear-gradient(90deg,#1e3c72,#2a5298);
+  color:white;
+  border:none;
+  padding:10px 16px;
+  border-radius:12px;
+  cursor:pointer;
+  transition:.35s cubic-bezier(.4,0,.2,1);
+  font-weight:600;
+}
+
+button:hover{
+  transform:translateY(-2px) scale(1.04);
+  box-shadow:0 12px 30px rgba(0,0,0,.25);
+}
+
+/* ===== STATUS ===== */
+.present{background:#27ae60;color:white;padding:6px 12px;border-radius:12px}
+.absent{background:#e74c3c;color:white;padding:6px 12px;border-radius:12px}
+
+/* ===== QR SCANNER ===== */
+.scan-card{
+  width:360px;
+  max-width:100%;
+  padding:25px;
+  border-radius:26px;
+  background:var(--card);
+  box-shadow:0 20px 50px rgba(0,0,0,.25);
+  margin:auto;
+  animation:scanPop .6s ease;
+}
+
+@keyframes scanPop{
+  from{opacity:0;transform:scale(.9)}
+  to{opacity:1;transform:scale(1)}
+}
+
+.scanner-frame{
+  position:relative;
+  width:100%;
+  aspect-ratio:1/1;
+  margin:20px 0;
+  border-radius:18px;
+  overflow:hidden;
+  background:#000;
+}
+
+#qr-reader{width:100%;height:100%}
+#qr-reader video{width:100%!important;height:100%!important;object-fit:cover}
+
+.corner{
+  position:absolute;
+  width:28px;
+  height:28px;
+  border:4px solid #3b82f6;
+}
+.corner.tl{top:10px;left:10px;border-right:none;border-bottom:none}
+.corner.tr{top:10px;right:10px;border-left:none;border-bottom:none}
+.corner.bl{bottom:10px;left:10px;border-right:none;border-top:none}
+.corner.br{bottom:10px;right:10px;border-left:none;border-top:none}
+
+.laser{
+  position:absolute;
+  top:0;
+  left:0;
+  width:100%;
+  height:3px;
+  background:linear-gradient(90deg,transparent,#3b82f6,transparent);
+  animation:laserMove 2.2s infinite ease-in-out;
+  box-shadow:0 0 12px #3b82f6;
+}
+
+@keyframes laserMove{
+  0%{top:0}
+  50%{top:100%}
+  100%{top:0}
+}
+
+/* ===== MOBILE ===== */
+@media(max-width:800px){
+  .layout{flex-direction:column}
+  .sidebar{
+    width:100%;
+    display:flex;
+    justify-content:space-around;
+    align-items:center;
+    padding:10px;
+  }
+  .sidebar h2{display:none}
+  .sidebar a{
+    margin:0;
+    font-size:11px;
+    padding:8px 6px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:3px;
+  }
+  .main{padding:15px}
+  .profile-grid{grid-template-columns:1fr}
+}
+
+/* ===== MODERN PROFILE CARD ===== */
+.profile-card{
+  position:relative;
+  max-width:900px;
+  margin:auto;
+  padding:32px;
+  border-radius:30px;
+  background:linear-gradient(135deg,rgba(255,255,255,.85),rgba(255,255,255,.65));
+  backdrop-filter:blur(18px);
+  box-shadow:0 30px 70px rgba(0,0,0,.18), inset 0 0 0 1px rgba(255,255,255,.35);
+  overflow:hidden;
+  transition:.4s cubic-bezier(.4,0,.2,1);
+  animation:cardFade .6s ease;
+}
+
+@keyframes cardFade{
+  from{opacity:0;transform:translateY(20px) scale(.96)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+
+body.dark .profile-card{
+  background:linear-gradient(135deg,rgba(30,30,30,.95),rgba(20,20,20,.9));
+  box-shadow:0 30px 70px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.08);
+}
+
+.profile-card::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  padding:2px;
+  border-radius:30px;
+  background:linear-gradient(120deg,#3b82f6,#9333ea,#3b82f6);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+          mask-composite:exclude;
+  opacity:.65;
+  animation:profileGlow 6s linear infinite;
+}
+
+@keyframes profileGlow{
+  0%{filter:hue-rotate(0deg)}
+  100%{filter:hue-rotate(360deg)}
+}
+
+.profile-header{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  margin-bottom:25px;
+}
+
+.profile-avatar{
+  width:140px;
+  height:140px;
+  padding:5px;
+  border-radius:50%;
+  background:linear-gradient(135deg,#3b82f6,#9333ea);
+  box-shadow:0 12px 30px rgba(0,0,0,.35);
+  transition:.35s cubic-bezier(.4,0,.2,1);
+  cursor:pointer;
+  position:relative;
+}
+
+.profile-avatar:hover{
+  transform:scale(1.08) rotate(1deg);
+  box-shadow:0 18px 50px rgba(59,130,246,.45);
+}
+
+.profile-avatar::after{
+  content:"\f030";
+  font-family:"Font Awesome 6 Free";
+  font-weight:900;
+  position:absolute;
+  bottom:6px;
+  right:6px;
+  background:#3b82f6;
+  color:white;
+  width:28px;
+  height:28px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:13px;
+}
+
+.profile-avatar img{
+  width:100%;
+  height:100%;
+  border-radius:50%;
+  object-fit:cover;
+  background:white;
+}
+
+.profile-header h3{
+  margin-top:12px;
+  font-size:22px;
+  font-weight:600;
+}
+
+.profile-actions{
+  margin-top:25px;
+  display:flex;
+  justify-content:center;
+  gap:15px;
+}
+
+.profile-actions button{
+  min-width:140px;
+  font-weight:600;
+  letter-spacing:.4px;
+}
+
+.profile-card:hover{
+  transform:translateY(-6px);
+}
+
+/* ===== ICON ANIMATIONS ===== */
+.sidebar a i{
+  transition:transform .35s ease;
+}
+
+.sidebar a:hover i{
+  transform:translateX(6px) scale(1.15);
+}
+
+.sidebar a.active i{
+  animation:pulseIcon 1.6s infinite;
+}
+
+@keyframes pulseIcon{
+  0%{transform:scale(1)}
+  50%{transform:scale(1.2)}
+  100%{transform:scale(1)}
+}
+
+.header button i{
+  transition:transform .4s ease;
+}
+
+body.dark .header button i{
+  transform:rotate(180deg);
+}
+
+button:active i,
+.sidebar a:active i{
+  transform:scale(.9);
+}
+
+.fa-qrcode{
+  animation:scanGlow 2.2s infinite ease-in-out;
+}
+
+@keyframes scanGlow{
+  0%{text-shadow:0 0 0 transparent}
+  50%{text-shadow:0 0 14px #3b82f6}
+  100%{text-shadow:0 0 0 transparent}
+}
+
+section.active{
+  animation:fadeSlide .45s cubic-bezier(.4,0,.2,1);
+}
+
+@keyframes fadeSlide{
+  from{opacity:0;transform:translateY(14px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* ===== MODERN LANGUAGE SELECTOR ===== */
+.lang-select{
+  position:relative;
+  display:inline-block;
+}
+
+.lang-select select{
+  appearance:none;
+  -webkit-appearance:none;
+  -moz-appearance:none;
+  padding:10px 42px 10px 40px;
+  border-radius:14px;
+  border:1px solid rgba(0,0,0,.15);
+  background:rgba(255,255,255,.75);
+  backdrop-filter:blur(10px);
+  font-weight:600;
+  cursor:pointer;
+  transition:.3s ease;
+  font-size:14px;
+  box-shadow:0 6px 18px rgba(0,0,0,.12);
+  height:48px;
+  min-width:120px;
+}
+
+body.dark .lang-select select{
+  background:rgba(30,30,30,.85);
+  color:white;
+  border:1px solid rgba(255,255,255,.15);
+}
+
+.lang-select select:hover{
+  transform:translateY(-2px);
+  box-shadow:0 10px 25px rgba(0,0,0,.18);
+}
+
+.lang-select select:focus{
+  outline:none;
+  border-color:#3b82f6;
+  box-shadow:0 0 0 3px rgba(59,130,246,.25);
+}
+
+.lang-select::before{
+  content:"\f0ac";
+  font-family:"Font Awesome 6 Free";
+  font-weight:900;
+  position:absolute;
+  left:14px;
+  top:50%;
+  transform:translateY(-50%);
+  color:#3b82f6;
+  pointer-events:none;
+}
+
+.lang-select::after{
+  content:"\f107";
+  font-family:"Font Awesome 6 Free";
+  font-weight:900;
+  position:absolute;
+  right:14px;
+  top:50%;
+  transform:translateY(-50%);
+  color:#555;
+  pointer-events:none;
+}
+
+body.dark .lang-select::after{
+  color:#ddd;
+}
+
+/* ===== LOGIN PERFECT ALIGNMENT ===== */
+.login-top-bar{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:12px;
+  margin-bottom:25px;
+}
+
+.theme-btn{
+  width:140px;
+  height:48px;
+  border:none;
+  border-radius:14px;
+  cursor:pointer;
+  font-size:18px;
+  background:linear-gradient(135deg,#1e3c72,#2a5298);
+  color:white;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 8px 22px rgba(0,0,0,.18);
+  transition:.3s ease;
+}
+
+.theme-btn:hover{
+  transform:translateY(-2px);
+}
+
+body.dark .theme-btn{
+  background:linear-gradient(135deg,#000,#1e1e1e);
+}
+
+.login-box input,
+.login-box select#role{
+  height:52px;
+  border-radius:14px;
+  font-size:16px;
+  padding:0 16px;
+  border:1.8px solid #ddd;
+  transition:.3s;
+}
+
+.login-box input:focus,
+.login-box select#role:focus{
+  border-color:#3b82f6;
+  box-shadow:0 0 0 3px rgba(59,130,246,.2);
+}
+
+.login-box button[type="submit"]{
+  height:54px;
+  border-radius:14px;
+  font-size:17px;
+  font-weight:600;
+  margin-top:8px;
+  box-shadow:0 10px 25px rgba(0,0,0,.18);
+}
+
+/* =====================================================
+   🌟 ADMIN COURSES — ADVANCED UI
+===================================================== */
+.courses-wrap{
+  max-width:1000px;
+  margin:auto;
+}
+
+.course-top{
+  display:flex;
+  flex-wrap:wrap;
+  gap:14px;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:20px;
+}
+
+.course-top h3{
+  font-size:22px;
+  font-weight:600;
+}
+
+.course-search{
+  position:relative;
+}
+
+.course-search input{
+  padding:12px 14px 12px 42px;
+  border-radius:14px;
+  border:1px solid #ccc;
+  background:rgba(255,255,255,.75);
+  backdrop-filter:blur(10px);
+  min-width:220px;
+}
+
+.course-search i{
+  position:absolute;
+  left:14px;
+  top:50%;
+  transform:translateY(-50%);
+  color:#3b82f6;
+}
+
+/* Add box */
+.course-add{
+  display:flex;
+  gap:12px;
+  margin-bottom:18px;
+  flex-wrap:wrap;
+}
+
+.course-add input{
+  flex:1;
+  padding:12px 14px;
+  border-radius:14px;
+  border:1px solid #ccc;
+}
+
+.course-add button{
+  min-width:140px;
+}
+
+/* Table actions */
+.action-btns{
+  display:flex;
+  gap:10px;
+  justify-content:center;
+}
+
+.action-btns button{
+  padding:6px 12px;
+  border-radius:10px;
+  font-size:13px;
+}
+
+.edit-btn{background:#facc15;color:#1f2937}
+.delete-btn{background:#ef4444}
+
+/* ===== Modal ===== */
+.modal{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.45);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  opacity:0;
+  pointer-events:none;
+  transition:.4s ease;
+  backdrop-filter:blur(4px);
+  z-index:999;
+}
+
+.modal.active{
+  opacity:1;
+  pointer-events:auto;
+}
+
+.modal-box{
+  background:var(--card);
+  border-radius:26px;
+  padding:28px;
+  width:320px;
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+  box-shadow:0 30px 80px rgba(0,0,0,.35);
+  animation:modalPop .45s cubic-bezier(.4,0,.2,1);
+}
+
+@keyframes modalPop{
+  from{opacity:0;transform:scale(.85) translateY(30px)}
+  to{opacity:1;transform:scale(1) translateY(0)}
+}
+
+.modal-box h3{
+  text-align:center;
+  font-weight:600;
+}
+
+.modal-box input{
+  padding:12px 14px;
+  border-radius:12px;
+  border:1px solid #ccc;
+}
+
+.modal-actions{
+  display:flex;
+  gap:12px;
+  justify-content:flex-end;
+}
+
+.modal-actions button{
+  min-width:100px;
+}
+
+.cancel-btn{
+  background:#e5e7eb;
+  color:#1f2937;
+}
+
+/* ===== Toast ===== */
+.toast{
+  position:fixed;
+  bottom:22px;
+  right:22px;
+  background:linear-gradient(135deg,#1e3c72,#2a5298);
+  color:white;
+  padding:14px 22px;
+  border-radius:16px;
+  box-shadow:0 18px 40px rgba(0,0,0,.35);
+  opacity:0;
+  transform:translateY(20px) scale(.95);
+  transition:.45s cubic-bezier(.4,0,.2,1);
+  z-index:1000;
+}
+
+.toast.show{
+  opacity:1;
+  transform:translateY(0) scale(1);
+}
+
+/* Floating glow animation */
+.toast::after{
+  content:"";
+  position:absolute;
+  inset:-2px;
+  border-radius:18px;
+  background:linear-gradient(120deg,#3b82f6,#9333ea,#3b82f6);
+  filter:blur(14px);
+  opacity:.45;
+  z-index:-1;
+  animation:toastGlow 3s linear infinite;
+}
+
+@keyframes toastGlow{
+  0%{filter:hue-rotate(0deg)}
+  100%{filter:hue-rotate(360deg)}
+}
+
+/* =====================================================
+   🌟 NEW — ADVANCED SESSIONS UI + ANIMATIONS
+===================================================== */
+.sessions-wrap{
+  max-width:900px;
+  margin:auto;
+  display:grid;
+  gap:26px;
+}
+
+.session-create-card{
+  position:relative;
+  padding:32px;
+  border-radius:28px;
+  background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(255,255,255,.65));
+  backdrop-filter:blur(18px);
+  box-shadow:0 30px 70px rgba(0,0,0,.18);
+  overflow:hidden;
+  animation:sessionCardIn .6s cubic-bezier(.4,0,.2,1);
+}
+
+body.dark .session-create-card{
+  background:linear-gradient(135deg,rgba(30,30,30,.95),rgba(20,20,20,.9));
+}
+
+@keyframes sessionCardIn{
+  from{opacity:0;transform:translateY(30px) scale(.95)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+
+.session-create-card::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  padding:2px;
+  border-radius:28px;
+  background:linear-gradient(120deg,#3b82f6,#9333ea,#3b82f6);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+          mask-composite:exclude;
+  opacity:.55;
+  animation:sessionGlow 6s linear infinite;
+}
+
+@keyframes sessionGlow{
+  0%{filter:hue-rotate(0deg)}
+  100%{filter:hue-rotate(360deg)}
+}
+
+.session-title{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  font-size:22px;
+  font-weight:600;
+  margin-bottom:22px;
+}
+
+.session-title i{
+  color:#3b82f6;
+  font-size:22px;
+  animation:floatIcon 4s ease-in-out infinite;
+}
+
+.session-form{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:18px;
+  align-items:end;
+}
+
+.field{
+  position:relative;
+}
+
+.field input,
+.field select{
+  width:100%;
+  padding:14px 14px 14px 44px;
+  border-radius:14px;
+  border:1.8px solid #ddd;
+  font-size:15px;
+  background:rgba(255,255,255,.75);
+  backdrop-filter:blur(10px);
+  transition:.3s cubic-bezier(.4,0,.2,1);
+}
+
+body.dark .field input,
+body.dark .field select{
+  background:rgba(30,30,30,.85);
+  color:white;
+  border:1.8px solid rgba(255,255,255,.15);
+}
+
+.field i{
+  position:absolute;
+  left:14px;
+  top:50%;
+  transform:translateY(-50%);
+  color:#3b82f6;
+  font-size:15px;
+  pointer-events:none;
+  transition:.3s ease;
+}
+
+.field input:focus,
+.field select:focus{
+  outline:none;
+  border-color:#3b82f6;
+  box-shadow:0 0 0 4px rgba(59,130,246,.2);
+  transform:translateY(-2px);
+}
+
+.field input:focus + i,
+.field select:focus + i{
+  transform:translateY(-50%) scale(1.2);
+}
+
+.session-btn{
+  grid-column:span 2;
+  height:54px;
+  border-radius:16px;
+  font-size:16px;
+  font-weight:600;
+  letter-spacing:.4px;
+  position:relative;
+  overflow:hidden;
+}
+
+.session-btn::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:radial-gradient(circle at center,rgba(255,255,255,.4),transparent 60%);
+  opacity:0;
+  transition:.4s ease;
+}
+
+.session-btn:hover::after{
+  opacity:1;
+}
+
+.session-btn i{
+  margin-right:6px;
+  animation:pulseIcon 1.6s infinite;
+}
+
+/* Sessions list cards */
+.session-list{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:18px;
+}
+
+.session-item{
+  position:relative;
+  padding:22px;
+  border-radius:22px;
+  background:var(--card);
+  box-shadow:0 18px 45px rgba(0,0,0,.12);
+  transition:.45s cubic-bezier(.4,0,.2,1);
+  cursor:pointer;
+  animation:sessionItemIn .5s ease both;
+}
+
+@keyframes sessionItemIn{
+  from{opacity:0;transform:translateY(20px) scale(.96)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+
+.session-item::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:22px;
+  background:
+    radial-gradient(circle at top right,rgba(59,130,246,.25),transparent 50%),
+    linear-gradient(135deg,rgba(59,130,246,.15),transparent 60%);
+  opacity:.6;
+}
+
+.session-item:hover{
+  transform:translateY(-8px) scale(1.03);
+  box-shadow:0 30px 70px rgba(0,0,0,.25);
+}
+
+.session-badge{
+  position:absolute;
+  top:14px;
+  right:14px;
+  padding:6px 12px;
+  border-radius:999px;
+  background:linear-gradient(135deg,#3b82f6,#9333ea);
+  color:white;
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:.4px;
+  box-shadow:0 6px 18px rgba(0,0,0,.25);
+}
+
+.session-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin:8px 0;
+  font-size:14px;
+}
+
+.session-row span{
+  opacity:.7;
+}
+
+.session-row b{
+  font-weight:600;
+}
+
+.session-course{
+  font-size:18px;
+  font-weight:600;
+  margin-bottom:10px;
+}
+
+.session-icon{
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  background:rgba(59,130,246,.15);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#3b82f6;
+  box-shadow:0 8px 20px rgba(59,130,246,.35);
+  animation:floatIcon 4s ease-in-out infinite;
+}
+
+body.dark table{
+  background:#1e1e1e;
+}
+
+body.dark tr:nth-child(even){
+  background:#2a2a2a;
+}
+
+body.dark input,
+body.dark select{
+  color:white;
+}
+.profile-grid label{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  font-size:13px;
+  font-weight:600;
+  color:var(--text);
+}
+
+.profile-grid input{
+  padding:12px 14px;
+  border-radius:14px;
+  border:1.5px solid #ccc;
+  background:rgba(255,255,255,.75);
+  backdrop-filter:blur(8px);
+  transition:.3s ease;
+}
+
+.profile-grid input:focus{
+  outline:none;
+  border-color:#3b82f6;
+  box-shadow:0 0 0 3px rgba(59,130,246,.2);
+}
+.profile-grid label{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  font-size:13px;
+  font-weight:600;
+  color:var(--text);
+}
+
+.profile-grid input{
+  padding:12px 14px;
+  border-radius:14px;
+  border:1.5px solid #ccc;
+  background:rgba(255,255,255,.75);
+  backdrop-filter:blur(8px);
+  transition:.3s ease;
+}
+
+.profile-grid input:focus{
+  outline:none;
+  border-color:#3b82f6;
+  box-shadow:0 0 0 3px rgba(59,130,246,.2);
+}
+.profile-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:18px;
+  margin-top:20px;
+}
+
+.profile-grid label{
+  display:flex;
+  flex-direction:column;
+  font-size:13px;
+  font-weight:600;
+  color:var(--text);
+}
+
+.profile-grid input{
+  padding:13px 14px;
+  border-radius:14px;
+  border:1.5px solid #ccc;
+  background:rgba(255,255,255,.8);
+  backdrop-filter:blur(8px);
+  font-size:14px;
+  transition:.3s ease;
+}
+
+.profile-grid input:focus{
+  outline:none;
+  border-color:#3b82f6;
+  box-shadow:0 0 0 3px rgba(59,130,246,.2);
+}
+
+body.dark .profile-grid input{
+  background:rgba(30,30,30,.85);
+  border:1.5px solid rgba(255,255,255,.15);
+  color:white;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- ================= LOGIN PAGE ================= -->
+<div id="loginPage">
+  <div class="login-box">
+
+    <div class="login-top-bar">
+      <button class="theme-btn" onclick="toggleTheme()">
+        <i class="fa-solid fa-moon"></i>
+      </button>
+
+      
+    </div>
+
+    <h2 data-key="login">Login</h2>
+
+    <form onsubmit="login(event)">
+      <input type="text" id="username" data-key="username" placeholder="Username" required>
+      <input type="password" id="password" data-key="password" placeholder="Password" required>
+
+      <select id="role" required>
+        <option value="" data-key="selectRole">Select Role</option>
+        <option value="admin" data-key="admin">Admin</option>
+        <option value="teacher" data-key="teacher">Teacher</option>
+        <option value="student" data-key="student">Student</option>
+      </select>
+
+      <button type="submit" data-key="loginBtn">Login</button>
+    </form>
+
+  </div>
+</div>
+
+
+<!-- ================= ADMIN DASHBOARD ================= -->
+<div id="adminDash" class="dashboard">
+  <div class="layout">
+
+    <aside class="sidebar">
+      <h2>Admin</h2>
+      <a onclick="adminShow('profile', this)"><i class="fa-solid fa-user"></i><span> Profile</span></a>
+      <a onclick="adminShow('dashboard', this)" class="active"><i class="fa-solid fa-chart-line"></i><span> Dashboard</span></a>
+      <a onclick="adminShow('courses', this)"><i class="fa-solid fa-book"></i><span> Courses</span></a>
+      <a onclick="adminShow('sessions', this)"><i class="fa-solid fa-calendar-days"></i><span> Sessions</span></a>
+      <a onclick="adminShow('attendance', this)"><i class="fa-solid fa-check"></i><span> Attendance</span></a>
+      <a onclick="adminShow('reports', this)"><i class="fa-solid fa-file-lines"></i><span> Reports</span></a>
+      <a onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i><span> Logout</span></a>
+    </aside>
+
+    <div class="main">
+      <div class="header">
+        <h2 id="adminTitle">Dashboard</h2>
+        <div>
+          <button onclick="toggleTheme()"><i class="fa-solid fa-moon"></i></button>
+          
+        
+        </div>
+      </div>
+
+     
+      <!-- ADMIN PROFILE -->
+<section id="admin-profile">
+  <div class="profile-card">
+
+    <div class="profile-header">
+      <div class="profile-avatar" onclick="pickImage('adminPic')">
+        <img id="adminPic" src="https://via.placeholder.com/150">
+      </div>
+      <input type="file" id="adminPicInput" accept="image/*" hidden>
+      <h3>Admin Profile</h3>
+    </div>
+
+    <div class="profile-grid">
+      <label>First Name
+        <input id="aFirstName" value="Ahmed" disabled>
+      </label>
+
+      <label>Last Name
+        <input id="aLastName" value="Ben Ali" disabled>
+      </label>
+
+      <label>Birth Date
+        <input type="date" id="aBirthDate" value="1980-06-20" disabled>
+      </label>
+
+      <label>Birth Place
+        <input id="aBirthPlace" value="Oran" disabled>
+      </label>
+
+      <label>Department
+        <input id="aDepartment" value="Administration" disabled>
+      </label>
+
+      <label>Grade
+        <input id="aGrade" value="System Administrator" disabled>
+      </label>
+
+      <label>Email
+        <input type="email" id="aEmail" value="admin@attendance.edu">
+      </label>
+    </div>
+
+    <button onclick="enableEdit('admin')">
+  <i class="fa-solid fa-pen"></i> Edit
+</button>
+
+<button onclick="saveEdit('admin')">
+  <i class="fa-solid fa-floppy-disk"></i> Save
+</button>
+
+  </div>
+</section>
+
+      <!-- ================= ADMIN DASHBOARD ================= -->
+      <section id="admin-dashboard" class="active">
+        <div class="admin-cards">
+
+          <div class="stat-card card-students">
+            <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+            <div class="stat-title">Total Students</div>
+            <div class="stat-value" data-count="120">0</div>
+          </div>
+
+          <div class="stat-card card-courses">
+            <div class="stat-icon"><i class="fa-solid fa-book-open"></i></div>
+            <div class="stat-title">Courses</div>
+            <div class="stat-value" data-count="6">0</div>
+          </div>
+
+          <div class="stat-card card-sessions">
+            <div class="stat-icon"><i class="fa-solid fa-calendar-days"></i></div>
+            <div class="stat-title">Sessions</div>
+            <div class="stat-value" data-count="30">0</div>
+          </div>
+
+          <div class="stat-card card-absences">
+            <div class="stat-icon"><i class="fa-solid fa-user-xmark"></i></div>
+            <div class="stat-title">Absences</div>
+            <div class="stat-value" data-count="15">0</div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ================= ADMIN COURSES (ADVANCED) ================= -->
+      <section id="admin-courses">
+        <div class="courses-wrap profile-card">
+
+          <div class="course-top">
+            <h3><i class="fa-solid fa-book"></i> Course Management</h3>
+
+            <div class="course-search">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="courseSearch" placeholder="Search course..." oninput="renderCourses()">
+            </div>
+          </div>
+
+          <div class="course-add">
+            <input type="text" id="courseInput" placeholder="Enter course name">
+            <button onclick="addCourse()"><i class="fa-solid fa-plus"></i> Add Course</button>
+          </div>
+
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Course</th><th>Action</th></tr>
+            </thead>
+            <tbody id="courseTable"></tbody>
+          </table>
+
+        </div>
+      </section>
+
+      <!-- =================================================
+           🌟 ADMIN SESSIONS — UPGRADED + ANIMATED
+      ================================================= -->
+      <section id="admin-sessions">
+        <div class="sessions-wrap">
+
+          <!-- Create Session -->
+          <div class="session-create-card">
+            <div class="session-title">
+              <i class="fa-solid fa-calendar-plus"></i>
+              Create New Session
+            </div>
+
+            <form class="session-form" onsubmit="createSession(event)">
+              <div class="field">
+                <select id="sessionCourse" required>
+                  <option value="">Select Course</option>
+                  <option>Math</option>
+                  <option>Physics</option>
+                  <option>Algorithms</option>
+                </select>
+                <i class="fa-solid fa-book"></i>
+              </div>
+
+              <div class="field">
+                <input type="date" id="sessionDate" required>
+                <i class="fa-solid fa-calendar-day"></i>
+              </div>
+
+              <div class="field">
+                <input type="time" id="sessionTime" required>
+                <i class="fa-solid fa-clock"></i>
+              </div>
+
+              <button class="session-btn" type="submit">
+                <i class="fa-solid fa-circle-plus"></i> Create Session
+              </button>
+            </form>
+          </div>
+
+          <!-- Sessions List -->
+          <div class="session-list" id="sessionList">
+            <!-- JS injects sessions -->
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ATTENDANCE -->
+      <section id="admin-attendance">
+        <table>
+          <tr><th>Student</th><th>Status</th></tr>
+          <tr><td>Ali</td><td>Present</td></tr>
+          <tr><td>Sara</td><td>Absent</td></tr>
+        </table>
+      </section>
+
+      <!-- REPORTS -->
+      <section id="admin-reports">
+        <table>
+          <tr><th>Student</th><th>Course</th><th>Date</th><th>Status</th></tr>
+          <tr><td>Ali</td><td>Math</td><td>2026-01-29</td><td>Present</td></tr>
+        </table>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<!-- ================= TEACHER DASHBOARD ================= -->
+<div id="teacherDash" class="dashboard">
+  <div class="layout">
+
+    <aside class="sidebar">
+      <h2>Teacher</h2>
+      <a onclick="teacherShow('profile', this)" class="active"><i class="fa-solid fa-user"></i><span> Profile</span></a>
+      <a onclick="teacherShow('sessions', this)"><i class="fa-solid fa-calendar-days"></i><span> Sessions</span></a>
+      <a onclick="teacherShow('attendance', this)"><i class="fa-solid fa-check"></i><span> Attendance</span></a>
+      <a onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i><span> Logout</span></a>
+    </aside>
+
+    <div class="main">
+
+      <div class="header">
+        <h2 id="teacherTitle">Profile</h2>
+        <div>
+          <button onclick="toggleTheme()">
+            <i class="fa-solid fa-moon"></i>
+          </button>
+          
+        </div>
+      </div>
+
+      <!-- PROFILE -->
+<section id="teacher-profile" class="active">
+  <div class="profile-card">
+
+    <div class="profile-header">
+      <div class="profile-avatar" onclick="pickImage('teacherPic')">
+        <img id="teacherPic" src="https://via.placeholder.com/150">
+      </div>
+      <input type="file" id="teacherPicInput" accept="image/*" hidden>
+      <h3>Teacher Profile</h3>
+    </div>
+
+    <div class="profile-grid">
+      <label>First Name
+        <input id="tFirstName" value="John" disabled>
+      </label>
+
+      <label>Last Name
+        <input id="tLastName" value="Doe" disabled>
+      </label>
+
+      <label>Birth Date
+        <input type="date" id="tBirthDate" value="1985-03-12" disabled>
+      </label>
+
+      <label>Birth Place
+        <input id="tBirthPlace" value="Algiers" disabled>
+      </label>
+
+      <label>Department
+        <input id="tDepartment" value="Computer Science" disabled>
+      </label>
+
+      <label>Grade
+        <input id="tGrade" value="Professor" disabled>
+      </label>
+
+      <label>Email
+        <input id="tEmail" value="john.doe@university.edu" >
+      </label>
+    </div>
+
+    <button onclick="enableEdit('teacher')">Edit</button>
+    <button onclick="saveEdit('teacher')">Save</button>
+
+
+  </div>
+</section>
+
+
+      <!-- SESSIONS -->
+      <section id="teacher-sessions">
+        <div class="profile-card">
+          <h3>My Sessions</h3>
+
+          <div class="profile-card" style="border:1px solid #ddd">
+            <div style="display:flex;justify-content:space-between;margin:6px 0"><span>Course</span><b>Algorithms</b></div>
+            <div style="display:flex;justify-content:space-between;margin:6px 0"><span>Date</span><b>10/02/2026</b></div>
+            <div style="display:flex;justify-content:space-between;margin:6px 0"><span>Time</span><b>10:00</b></div>
+            <div style="display:flex;justify-content:space-between;margin:6px 0"><span>Room</span><b>A</b></div>
+
+            <button onclick="generateQR()" style="margin-top:10px;width:100%">Generate QR for Attendance</button>
+          </div>
+
+          <div id="qrBox" style="text-align:center;margin-top:15px"></div>
+        </div>
+      </section>
+
+      <!-- ATTENDANCE -->
+      <section id="teacher-attendance">
+        <div class="profile-card">
+          <h3>Attendance</h3>
+          <p>Sara – Present</p>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<!-- ================= STUDENT DASHBOARD ================= -->
+<div id="studentDash" class="dashboard">
+  <div class="layout">
+
+    <aside class="sidebar">
+      <h2>Student</h2>
+      <a onclick="studentShow('profile', this)" class="active"><i class="fa-solid fa-user"></i><span> Profile</span></a>
+      <a onclick="studentShow('sessions', this)"><i class="fa-solid fa-calendar-days"></i><span> Sessions</span></a>
+      <a onclick="studentShow('attendance', this)"><i class="fa-solid fa-check"></i><span> Attendance</span></a>
+      <a onclick="studentShow('scan', this)"><i class="fa-solid fa-qrcode"></i><span> Scan</span></a>
+      <a onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i><span> Logout</span></a>
+    </aside>
+
+    <div class="main">
+
+      <div class="header">
+        <h2 id="studentTitle">Profile</h2>
+        <div>
+          <button onclick="toggleTheme()"><i class="fa-solid fa-moon"></i></button>
+          
+        </div>
+      </div>
+
+      <!-- PROFILE -->
+      <!-- PROFILE -->
+<section id="student-profile" class="active">
+  <div class="profile-card">
+
+    <div class="profile-header">
+      <div class="profile-avatar" onclick="pickImage('studentPic')">
+        <img id="studentPic" src="https://via.placeholder.com/150">
+      </div>
+      <input type="file" id="studentPicInput" accept="image/*" hidden>
+      <h3>Student Profile</h3>
+      <p style="opacity:.7;font-size:14px">Personal Information</p>
+    </div>
+
+    <div class="profile-grid">
+
+      <label>
+        First Name
+        <input id="sFirstName" value="Ali" disabled>
+      </label>
+
+      <label>
+        Last Name
+        <input id="sLastName" value="Bensaid" disabled>
+      </label>
+
+      <label>
+        Birth Date
+        <input type="date" id="sBirthDate" value="2004-05-10" disabled>
+      </label>
+
+      <label>
+        Birth Place
+        <input id="sBirthPlace" value="Algiers" disabled>
+      </label>
+
+      <label>
+        Email
+        <input id="sEmail" value="ali@student.edu" >
+      </label>
+
+      <label>
+        Level
+        <input id="sLevel" value="L3" disabled>
+      </label>
+
+      <label>
+        Field
+        <input id="sField" value="Computer Science" disabled>
+      </label>
+
+      <label>
+        Major
+        <input id="sMajor" value="Software Engineering" disabled>
+      </label>
+
+    </div>
+
+   <button onclick="enableEdit('student')">Edit</button>
+    <button onclick="saveEdit('student')">Save</button>
+
+
+
+  </div>
+</section>
+
+
+
+      <!-- SESSIONS -->
+      <section id="student-sessions">
+        <h3>Sessions</h3>
+        <table>
+          <tr><th>Course</th><th>Date</th><th>Time</th><th>Room</th></tr>
+          <tr><td>Algorithms</td><td>10/02/2026</td><td>10:00</td><td>A</td></tr>
+        </table>
+      </section>
+
+      <!-- ATTENDANCE -->
+      <section id="student-attendance">
+        <h3>Attendance</h3>
+        <table>
+          <tr><th>Course</th><th>Date</th><th>Status</th></tr>
+          <tr><td>Algorithms</td><td>10/02/2026</td><td><span class="present">Present</span></td></tr>
+        </table>
+      </section>
+
+      <!-- SCAN -->
+<section id="student-scan">
+  <div class="scan-card">
+    <h3>Scan QR Code</h3>
+    <p>Align the QR code within the frame</p>
+
+    <div class="scanner-frame">
+      <div id="qr-reader"></div>
+
+      <span class="corner tl"></span>
+      <span class="corner tr"></span>
+      <span class="corner bl"></span>
+      <span class="corner br"></span>
+
+      <div class="laser"></div>
+    </div>
+
+    <!-- ✅ CAMERA BUTTON -->
+    <button onclick="startScanner()">Open Camera</button>
+    <p id="scan-result">Waiting for scan...</p>
+  </div>
+</section>
+>
+
+    </div>
+  </div>
+</div>
+
+<!-- ===== Modal (Courses) ===== -->
+<div class="modal" id="courseModal">
+  <div class="modal-box">
+    <h3>Edit Course</h3>
+    <input type="text" id="editCourseInput">
+    <div class="modal-actions">
+      <button class="cancel-btn" onclick="closeCourseModal()">Cancel</button>
+      <button onclick="saveCourseEdit()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Toast ===== -->
+<div class="toast" id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script>
+/* ===================== GLOBAL QR STATE ===================== */
+let qrScanner = null;
+let currentSessionQR = null;
+
+/* ===================== LOGIN & ROUTING ===================== */
+function login(e){
+  e.preventDefault();
+  const role = document.getElementById("role").value;
+  if(!role) return alert("Please select a role");
+  localStorage.setItem("role", role);
+  showDashboard(role);
+}
+
+function showDashboard(role){
+  document.getElementById("loginPage").style.display="none";
+  document.querySelectorAll(".dashboard").forEach(d=>d.style.display="none");
+
+  if(role==="admin"){
+    document.getElementById("adminDash").style.display="block";
+    animateStats();
+  }
+  if(role==="teacher") document.getElementById("teacherDash").style.display="block";
+  if(role==="student") document.getElementById("studentDash").style.display="block";
+}
+
+const savedRole = localStorage.getItem("role");
+if(savedRole) showDashboard(savedRole);
+
+function logout(){
+  stopScanner();
+  localStorage.removeItem("role");
+  location.reload();
+}
+
+/* ===================== SIDEBAR NAV ===================== */
+function adminShow(page,el){
+  setPage("#adminDash","admin",page,el);
+  if(page==="dashboard") animateStats();
+}
+
+function teacherShow(page,el){
+  setPage("#teacherDash","teacher",page,el);
+}
+
+function studentShow(page,el){
+  setPage("#studentDash","student",page,el);
+  stopScanner(); // camera opens only by button now
+}
+
+
+function setPage(scope,prefix,page,el){
+  document.querySelectorAll(scope+" section").forEach(s=>s.classList.remove("active"));
+  document.getElementById(prefix+"-"+page).classList.add("active");
+
+  document.querySelectorAll(scope+" .sidebar a").forEach(a=>a.classList.remove("active"));
+  el.classList.add("active");
+
+  document.getElementById(prefix+"Title").innerText =
+    page.charAt(0).toUpperCase()+page.slice(1);
+}
+
+/* ===================== TEACHER: GENERATE QR ===================== */
+function generateQR(){
+  const sessionData = {
+    course: "Algorithms",
+    sessionId: "SES_" + Date.now(),
+    time: new Date().toLocaleString()
+  };
+
+  currentSessionQR = JSON.stringify(sessionData);
+  localStorage.setItem("currentSession", currentSessionQR);
+
+  const box = document.getElementById("qrBox");
+  box.innerHTML = "";
+
+  new QRCode(box,{
+    text: currentSessionQR,
+    width:220,
+    height:220
+  });
+
+  showToast("QR generated ✔ Students can scan now");
+}
+function startScanner(){
+  if(qrScanner) return;
+
+  qrScanner = new Html5Qrcode("qr-reader");
+  qrScanner.start(
+    { facingMode:"environment" },
+    { fps:10, qrbox:250 },
+    qrText=>{
+      stopScanner();
+      saveAttendance(qrText);
+      document.getElementById("scan-result").innerText =
+        "Attendance recorded ";
+    },
+    err=>{}
+  ).catch(()=>{
+    document.getElementById("scan-result").innerText="Camera error ";
+  });
+}
+function stopScanner(){
+  if(qrScanner){
+    qrScanner.stop().then(()=>{
+      qrScanner.clear();
+      qrScanner=null;
+    }).catch(()=>{});
+  }
+}
+function saveAttendance(qrText){
+  let session;
+  try{
+    session = JSON.parse(qrText);
+  }catch{
+    return showToast("Invalid QR ❌");
+  }
+  const student = document.getElementById("sFirstName").value;
+  let list = JSON.parse(localStorage.getItem("attendance")||"[]");
+  if(list.find(a=>a.student===student && a.sessionId===session.sessionId)){
+    return showToast("Already scanned ❌");
+  }
+  list.push({
+    student,
+    sessionId: session.sessionId,
+    course: session.course,
+    time: new Date().toLocaleString()
+  });
+  localStorage.setItem("attendance",JSON.stringify(list));
+  showToast("Attendance saved ✔");
+}
+function showToast(msg){
+  const t=document.getElementById("toast");
+  t.innerText=msg;
+  t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"),3000);
+}
+
+function animateStats(){
+  document.querySelectorAll(".stat-value").forEach(el=>{
+    const target=+el.dataset.count;
+    let c=0;
+    const i=setInterval(()=>{
+      c++;
+      el.innerText=c;
+      if(c>=target) clearInterval(i);
+    },20);
+  });
+}
+</script>
+<script>
+function toggleTheme() {
+  document.body.classList.toggle("dark");
+
+  const isDark = document.body.classList.contains("dark");
+  localStorage.setItem("theme", isDark ? "dark" : "light");
+  document.querySelectorAll(".theme-btn i, .header button i").forEach(icon => {
+    icon.classList.toggle("fa-moon", !isDark);
+    icon.classList.toggle("fa-sun", isDark);
+  });
+}
+
+(function loadTheme(){
+  const savedTheme = localStorage.getItem("theme");
+  if(savedTheme === "dark"){
+    document.body.classList.add("dark");
+    document.querySelectorAll(".theme-btn i, .header button i").forEach(icon=>{
+      icon.classList.remove("fa-moon");
+      icon.classList.add("fa-sun");
+    });
+  }
+})();
+
+
+</script>
+
+<script>function pickImage(imgId){
+  const input = document.getElementById(imgId + "Input");
+  input.click();
+
+  input.onchange = function(){
+    const file = this.files[0];
+    if(file){
+      const reader = new FileReader();
+      reader.onload = function(e){
+        document.getElementById(imgId).src = e.target.result;
+      }
+      reader.readAsDataURL(file);
+    }
+  }
+}
+</script>
+<script>function enableStudentEdit(){
+  document.querySelectorAll("#student-profile input").forEach(input=>{
+    input.disabled = false;
+  });
+}
+
+function saveStudentEdit(){
+  document.querySelectorAll("#student-profile input").forEach(input=>{
+    input.disabled = true;
+  });
+  alert("Profile updated successfully!");
+}
+</script>
+<script>
+/* ================= LOGIN ================= */
+function login(e){
+  e.preventDefault();
+
+  const role = document.getElementById("role").value;
+
+  document.getElementById("loginPage").style.display = "none";
+
+  if(role === "admin"){
+    document.getElementById("adminDash").style.display = "block";
+  }
+  else if(role === "teacher"){
+    document.getElementById("teacherDash").style.display = "block";
+  }
+  else if(role === "student"){
+    document.getElementById("studentDash").style.display = "block";
+  }
+}
+
+/* ================= LOGOUT ================= */
+function logout(){
+  document.querySelectorAll(".dashboard").forEach(d => d.style.display="none");
+  document.getElementById("loginPage").style.display="flex";
+}
+
+/* ================= ADMIN NAV ================= */
+function adminShow(section, el){
+  document.querySelectorAll("#adminDash section").forEach(s => s.classList.remove("active"));
+  document.getElementById("admin-"+section).classList.add("active");
+
+  document.querySelectorAll("#adminDash .sidebar a").forEach(a=>a.classList.remove("active"));
+  el.classList.add("active");
+
+  document.getElementById("adminTitle").innerText =
+    section.charAt(0).toUpperCase()+section.slice(1);
+}
+
+/* ================= TEACHER NAV ================= */
+function teacherShow(section, el){
+  document.querySelectorAll("#teacherDash section").forEach(s => s.classList.remove("active"));
+  document.getElementById("teacher-"+section).classList.add("active");
+
+  document.querySelectorAll("#teacherDash .sidebar a").forEach(a=>a.classList.remove("active"));
+  el.classList.add("active");
+
+  document.getElementById("teacherTitle").innerText =
+    section.charAt(0).toUpperCase()+section.slice(1);
+}
+
+/* ================= STUDENT NAV ================= */
+function studentShow(section, el){
+  document.querySelectorAll("#studentDash section").forEach(s => s.classList.remove("active"));
+  document.getElementById("student-"+section).classList.add("active");
+
+  document.querySelectorAll("#studentDash .sidebar a").forEach(a=>a.classList.remove("active"));
+  el.classList.add("active");
+
+  document.getElementById("studentTitle").innerText =
+    section.charAt(0).toUpperCase()+section.slice(1);
+}
+
+/* ================= THEME ================= */
+function toggleTheme(){
+  document.body.classList.toggle("dark");
+}
+
+
+
+function enableEdit(prefix){
+  document.querySelectorAll(`#${prefix}-profile input`).forEach(input=>{
+    input.disabled = false;
+  });
+}
+
+function saveEdit(prefix){
+  document.querySelectorAll(`#${prefix}-profile input`).forEach(input=>{
+    input.disabled = true;
+  });
+
+  alert("Profile updated successfully!");
+}
+
+
+function enableEdit(role){
+  document
+    .querySelectorAll(`#${role}-profile input`)
+    .forEach(input => input.disabled = false);
+}
+
+function saveEdit(role){
+  document
+    .querySelectorAll(`#${role}-profile input`)
+    .forEach(input => input.disabled = true);
+
+  alert("Profile updated (UI only)");
+}
+
+
+</script>
+<script>
+function enableEdit(role){
+  document
+    .querySelectorAll(`#${role}-profile input`)
+    .forEach(input => input.disabled = false);
+}
+
+function saveEdit(role){
+  document
+    .querySelectorAll(`#${role}-profile input`)
+    .forEach(input => input.disabled = true);
+
+  alert("Profile updated successfully ✅");
+}
+</script>
+<script>
+function enableEdit(role) {
+  const section = document.getElementById(role + "-profile");
+  if (!section) {
+    console.error("Profile section not found:", role);
+    return;
+  }
+
+  section.querySelectorAll("input").forEach(input => {
+    input.disabled = false;
+  });
+}
+
+function saveEdit(role) {
+  const section = document.getElementById(role + "-profile");
+  if (!section) return;
+
+  section.querySelectorAll("input").forEach(input => {
+    input.disabled = true;
+  });
+
+  alert("Profile saved successfully ✅");
+}
+</script>
+<script>
+/* ===================== GLOBAL QR STATE ===================== */
+let qrScanner = null;
+let currentSessionQR = null;
+
+/* ===================== LOGIN & ROUTING ===================== */
+function login(e){
+  e.preventDefault();
+  const role = document.getElementById("role").value;
+  if(!role) return alert("Please select a role");
+  localStorage.setItem("role", role);
+  showDashboard(role);
+}
+
+function showDashboard(role){
+  document.getElementById("loginPage").style.display="none";
+  document.querySelectorAll(".dashboard").forEach(d=>d.style.display="none");
+
+  if(role==="admin"){
+    document.getElementById("adminDash").style.display="block";
+    animateStats();
+  }
+  if(role==="teacher") document.getElementById("teacherDash").style.display="block";
+  if(role==="student") document.getElementById("studentDash").style.display="block";
+}
+
+const savedRole = localStorage.getItem("role");
+if(savedRole) showDashboard(savedRole);
+
+function logout(){
+  stopScanner();
+  localStorage.removeItem("role");
+  location.reload();
+}
+
+/* ===================== SIDEBAR NAV ===================== */
+function adminShow(page,el){
+  setPage("#adminDash","admin",page,el);
+  if(page==="dashboard") animateStats();
+}
+
+function teacherShow(page,el){
+  setPage("#teacherDash","teacher",page,el);
+}
+
+function studentShow(page,el){
+  setPage("#studentDash","student",page,el);
+  if(page==="scan") startScanner();
+  else stopScanner();
+}
+
+function setPage(scope,prefix,page,el){
+  document.querySelectorAll(scope+" section").forEach(s=>s.classList.remove("active"));
+  document.getElementById(prefix+"-"+page).classList.add("active");
+
+  document.querySelectorAll(scope+" .sidebar a").forEach(a=>a.classList.remove("active"));
+  el.classList.add("active");
+
+  document.getElementById(prefix+"Title").innerText =
+    page.charAt(0).toUpperCase()+page.slice(1);
+}
+
+/* ===================== DASHBOARD STATS ===================== */
+function animateStats(){
+  document.querySelectorAll(".stat-value").forEach(el=>{
+    const target = +el.dataset.count;
+    let count = 0;
+    const step = Math.ceil(target / 40);
+    const timer = setInterval(()=>{
+      count += step;
+      if(count >= target){
+        count = target;
+        clearInterval(timer);
+      }
+      el.innerText = count;
+    },30);
+  });
+}
+
+/* ===================== THEME ===================== */
+function toggleTheme(){
+  document.body.classList.toggle("dark");
+}
+
+/* ===================== PROFILE EDIT ===================== */
+function enableEdit(role){
+  document.querySelectorAll(`#${role}-profile input`).forEach(i=>{
+    if(i.type !== "file") i.disabled = false;
+  });
+}
+
+function saveEdit(role){
+  document.querySelectorAll(`#${role}-profile input`).forEach(i=>{
+    if(i.type !== "file") i.disabled = true;
+  });
+  showToast("Profile updated ✔");
+}
+
+/* ===================== IMAGE PICK ===================== */
+function pickImage(id){
+  document.getElementById(id+"Input").click();
+  document.getElementById(id+"Input").onchange = e=>{
+    const file = e.target.files[0];
+    if(file){
+      document.getElementById(id).src = URL.createObjectURL(file);
+    }
+  };
+}
+
+/* ===================== TEACHER: GENERATE QR ===================== */
+function generateQR(){
+  const sessionData = {
+    course: "Algorithms",
+    sessionId: "SES_" + Date.now(),
+    time: new Date().toLocaleString()
+  };
+
+  currentSessionQR = JSON.stringify(sessionData);
+  localStorage.setItem("currentSession", currentSessionQR);
+
+  const box = document.getElementById("qrBox");
+  box.innerHTML = "";
+
+  new QRCode(box,{
+    text: currentSessionQR,
+    width:220,
+    height:220
+  });
+
+  showToast("QR generated ✔ Students can scan now");
+}
+
+/* ===================== STUDENT: SCAN ===================== */
+function startScanner(){
+  if(qrScanner) return;
+
+  qrScanner = new Html5Qrcode("qr-reader");
+  qrScanner.start(
+    { facingMode:"environment" },
+    { fps:10, qrbox:250 },
+    qrText=>{
+      stopScanner();
+      saveAttendance(qrText);
+      document.getElementById("scan-result").innerText =
+        "Attendance recorded ✔";
+    },
+    ()=>{}
+  ).catch(()=>{
+    document.getElementById("scan-result").innerText="Camera error ❌";
+  });
+}
+
+function stopScanner(){
+  if(qrScanner){
+    qrScanner.stop().then(()=>{
+      qrScanner.clear();
+      qrScanner=null;
+    }).catch(()=>{});
+  }
+}
+
+/* ===================== SAVE ATTENDANCE ===================== */
+
+function saveAttendance(qrText){
+  let session;
+
+  try{
+    session = JSON.parse(qrText);
+  }catch(e){
+    showToast("Invalid QR Code ❌");
+    return;
+  }
+
+  // Fake save (localStorage demo)
+  let records = JSON.parse(localStorage.getItem("attendance") || "[]");
+
+  records.push({
+    student: document.getElementById("sFirstName")?.value || "Student",
+    course: session.course,
+    sessionId: session.sessionId,
+    time: new Date().toLocaleString(),
+    status: "Present"
+  });
+
+  localStorage.setItem("attendance", JSON.stringify(records));
+
+  showToast("Attendance saved ✔");
+}
+
+
+/* ===================== TOAST ===================== */
+function showToast(msg){
+  const t = document.getElementById("toast");
+  t.innerText = msg;
+  t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"),3000);
+}
+</script>
+<script>
+let qrScanner = null;
+
+function startScanner(){
+  if(qrScanner) return;
+
+  qrScanner = new Html5Qrcode("qr-reader");
+  qrScanner.start(
+    { facingMode: "environment" },
+    { fps: 10, qrbox: 250 },
+    qrText => {
+      document.getElementById("scan-result").innerText = "Scanned ✔";
+      stopScanner();
+    },
+    err => {}
+  ).catch(() => {
+    document.getElementById("scan-result").innerText = "Camera permission denied ❌";
+  });
+}
+
+function stopScanner(){
+  if(qrScanner){
+    qrScanner.stop().then(()=>{
+      qrScanner.clear();
+      qrScanner = null;
+    });
+  }
+}
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</body></html>
